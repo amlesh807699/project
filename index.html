@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Prodesk IT Boutique Hotel Amenities Management Dashboard for floor staff and hotel managers."
+    />
+    <title>Aurelia Amenities Ops · Prodesk IT</title>
+    <link rel="stylesheet" href="css/styles.css" />
+    <link rel="stylesheet" href="css/responsive.css" />
+    <script defer src="js/data.js"></script>
+    <script defer src="js/validation.js"></script>
+    <script defer src="js/storage.js"></script>
+    <script defer src="js/amenities.js"></script>
+    <script defer src="js/ui.js"></script>
+    <script defer src="js/app.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+
+    <div class="app-shell">
+      <div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+
+      <aside id="sidebar" class="sidebar" aria-label="Primary navigation">
+        <div class="sidebar__brand">
+          <div class="brand-mark" aria-hidden="true">PA</div>
+          <div class="brand-text">
+            <span class="brand-text__title">PRODESK · AURELIA</span>
+            <span class="brand-text__subtitle">Boutique Amenities UI</span>
+          </div>
+        </div>
+
+        <nav class="sidebar__nav" aria-label="Dashboard sections">
+          <ul class="nav-list">
+            <li>
+              <button
+                type="button"
+                class="nav-item is-active"
+                data-nav-section="overview"
+                aria-current="page"
+              >
+                <span class="nav-item__icon" aria-hidden="true">▣</span>
+                <span>Overview</span>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="nav-item" data-nav-section="amenities">
+                <span class="nav-item__icon" aria-hidden="true">☰</span>
+                <span>All Amenities</span>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="nav-item" data-nav-section="inventory">
+                <span class="nav-item__icon" aria-hidden="true">▤</span>
+                <span>Inventory</span>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="nav-item" data-nav-section="low-stock">
+                <span class="nav-item__icon" aria-hidden="true">▲</span>
+                <span>Low Stock</span>
+                <span id="low-stock-nav-badge" class="nav-badge">0</span>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="nav-item" data-nav-section="settings">
+                <span class="nav-item__icon" aria-hidden="true">⚙</span>
+                <span>Settings</span>
+              </button>
+            </li>
+          </ul>
+        </nav>
+
+        <div class="sidebar__footer">
+          <p class="sidebar__meta-title">Prodesk IT · ENG-19777</p>
+          <p class="sidebar__meta-sub">Offline-Ready Local Workspace</p>
+        </div>
+      </aside>
+
+      <div class="main-shell">
+        <header class="topbar">
+          <div class="topbar__left">
+            <button
+              id="mobile-nav-toggle"
+              type="button"
+              class="btn btn--ghost mobile-menu-btn"
+              aria-expanded="false"
+              aria-controls="sidebar"
+              aria-label="Toggle navigation menu"
+            >
+              ☰
+            </button>
+            <div class="topbar__headings">
+              <nav aria-label="Breadcrumb" class="breadcrumb">
+                <span id="breadcrumb-current">Dashboard / Overview</span>
+              </nav>
+              <h1 id="page-title" class="page-title">Dashboard Overview</h1>
+            </div>
+          </div>
+
+          <div class="topbar__right">
+            <div class="global-search-wrap">
+              <label for="global-search" class="sr-only">Global search amenities</label>
+              <input
+                id="global-search"
+                type="search"
+                class="input input--search"
+                placeholder="Search amenities, SKU, category..."
+                autocomplete="off"
+              />
+            </div>
+
+            <div
+              class="connection-pill"
+              data-connection-status
+              role="status"
+              aria-live="polite"
+            >
+              <span class="connection-pill__dot" aria-hidden="true"></span>
+              <span data-connection-text>Online</span>
+            </div>
+
+            <div class="profile-dropdown">
+              <button
+                id="profile-menu-btn"
+                type="button"
+                class="profile-btn"
+                aria-expanded="false"
+                aria-controls="profile-menu"
+                aria-haspopup="menu"
+              >
+                <span class="profile-btn__avatar" aria-hidden="true">FS</span>
+                <span class="profile-btn__meta">
+                  <span class="profile-btn__name">Operations Desk</span>
+                  <span id="profile-role-label" class="profile-btn__role">Floor Staff</span>
+                </span>
+              </button>
+
+              <div id="profile-menu" class="dropdown-menu" role="menu" hidden>
+                <button
+                  type="button"
+                  class="dropdown-menu__item"
+                  role="menuitem"
+                  data-action="switch-role"
+                  data-role="Floor Staff"
+                >
+                  View as Floor Staff
+                </button>
+                <button
+                  type="button"
+                  class="dropdown-menu__item"
+                  role="menuitem"
+                  data-action="switch-role"
+                  data-role="Hotel Manager"
+                >
+                  View as Hotel Manager
+                </button>
+                <hr class="dropdown-menu__divider" />
+                <button
+                  type="button"
+                  class="dropdown-menu__item"
+                  role="menuitem"
+                  data-action="reset-demo-data"
+                >
+                  Reset Demo Data
+                </button>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <div id="loading-indicator" class="loading-bar" role="status" aria-live="polite" hidden>
+          <span class="loading-bar__track" aria-hidden="true"></span>
+          <span class="sr-only">Updating amenities inventory...</span>
+        </div>
+
+        <div id="storage-banner" class="alert-banner" role="alert" hidden>
+          <p id="storage-banner-text" class="alert-banner__text"></p>
+          <button
+            id="storage-banner-close"
+            type="button"
+            class="btn btn--ghost btn--sm"
+            aria-label="Dismiss storage notice"
+          >
+            Dismiss
+          </button>
+        </div>
+
+        <div id="sr-announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+        <main id="main-content" class="main-content" tabindex="-1">
+          <!-- Dashboard Overview Statistics -->
+          <section id="section-overview" class="section-block" aria-label="Inventory statistics">
+            <div class="stats-grid">
+              <article class="stat-card">
+                <div class="stat-card__label">Total Amenities</div>
+                <div id="stat-total" class="stat-card__value">0</div>
+                <div id="stat-total-units" class="stat-card__sub">0 total units on floor</div>
+              </article>
+              <article class="stat-card">
+                <div class="stat-card__label">Available Amenities</div>
+                <div id="stat-available" class="stat-card__value">0</div>
+                <div class="stat-card__sub">Above minimum threshold</div>
+              </article>
+              <article class="stat-card">
+                <div class="stat-card__label">Low Stock Items</div>
+                <div id="stat-low-stock" class="stat-card__value">0</div>
+                <div class="stat-card__sub">At or below reorder level</div>
+              </article>
+              <article class="stat-card">
+                <div class="stat-card__label">Unavailable Items</div>
+                <div id="stat-unavailable" class="stat-card__value">0</div>
+                <div class="stat-card__sub">Out of service or depleted</div>
+              </article>
+            </div>
+
+            <div id="overview-insights" class="insights-grid">
+              <section class="panel" aria-labelledby="watchlist-heading">
+                <div class="panel__header">
+                  <div>
+                    <h2 id="watchlist-heading" class="panel__title">Low Stock Watchlist</h2>
+                    <p class="panel__subtitle">Immediate floor replenishment priorities</p>
+                  </div>
+                  <button
+                    type="button"
+                    class="btn btn--ghost btn--sm"
+                    data-nav-section="low-stock"
+                  >
+                    View All Low Stock
+                  </button>
+                </div>
+                <ul id="overview-watchlist" class="insight-list"></ul>
+              </section>
+
+              <section class="panel" aria-labelledby="breakdown-heading">
+                <div class="panel__header">
+                  <div>
+                    <h2 id="breakdown-heading" class="panel__title">Category Distribution</h2>
+                    <p class="panel__subtitle">Catalog coverage across hotel departments</p>
+                  </div>
+                </div>
+                <div id="overview-breakdown" class="breakdown-list"></div>
+              </section>
+            </div>
+          </section>
+
+          <!-- Inventory Management Section -->
+          <section id="section-inventory" class="section-block panel" aria-labelledby="inventory-heading">
+            <div class="panel__header panel__header--wrap">
+              <div>
+                <h2 id="inventory-heading" class="panel__title">Amenities Inventory</h2>
+                <p class="panel__subtitle">
+                  Search, filter, update floor stock counts, and manage catalog availability.
+                </p>
+              </div>
+              <button
+                type="button"
+                class="btn btn--primary"
+                data-action="open-add-modal"
+              >
+                + Add Amenity
+              </button>
+            </div>
+
+            <div class="toolbar">
+              <div class="toolbar__field toolbar__field--grow">
+                <label for="inventory-search" class="field-label">Search</label>
+                <input
+                  id="inventory-search"
+                  type="search"
+                  class="input"
+                  placeholder="Filter by name, description, SKU..."
+                  autocomplete="off"
+                />
+              </div>
+
+              <div class="toolbar__field">
+                <label for="filter-category" class="field-label">Category</label>
+                <select id="filter-category" class="select">
+                  <option value="all">All Categories</option>
+                </select>
+              </div>
+
+              <div class="toolbar__field">
+                <label for="filter-status" class="field-label">Availability</label>
+                <select id="filter-status" class="select">
+                  <option value="all">All Statuses</option>
+                  <option value="Available">Available</option>
+                  <option value="Low Stock">Low Stock</option>
+                  <option value="Unavailable">Unavailable</option>
+                </select>
+              </div>
+
+              <div class="toolbar__field">
+                <label for="sort-by" class="field-label">Sort By</label>
+                <select id="sort-by" class="select">
+                  <option value="lastUpdated">Last Updated</option>
+                  <option value="name">Amenity Name</option>
+                  <option value="category">Category</option>
+                  <option value="sku">SKU</option>
+                  <option value="stock">Stock Quantity</option>
+                  <option value="minStock">Minimum Stock</option>
+                  <option value="status">Status</option>
+                </select>
+              </div>
+
+              <div class="toolbar__field">
+                <label for="sort-dir" class="field-label">Order</label>
+                <select id="sort-dir" class="select">
+                  <option value="desc">Descending</option>
+                  <option value="asc">Ascending</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="inventory-table-wrap" class="table-wrap">
+              <table class="inventory-table">
+                <thead>
+                  <tr>
+                    <th scope="col" data-sort-key="name" aria-sort="none">
+                      <button type="button" class="th-sort-btn">Amenity</button>
+                    </th>
+                    <th scope="col" data-sort-key="category" aria-sort="none">
+                      <button type="button" class="th-sort-btn">Category</button>
+                    </th>
+                    <th scope="col" data-sort-key="sku" aria-sort="none">
+                      <button type="button" class="th-sort-btn">SKU</button>
+                    </th>
+                    <th scope="col" data-sort-key="stock" aria-sort="none">
+                      <button type="button" class="th-sort-btn">Stock</button>
+                    </th>
+                    <th scope="col" data-sort-key="minStock" aria-sort="none">
+                      <button type="button" class="th-sort-btn">Minimum Stock</button>
+                    </th>
+                    <th scope="col" data-sort-key="status" aria-sort="none">
+                      <button type="button" class="th-sort-btn">Status</button>
+                    </th>
+                    <th scope="col" data-sort-key="lastUpdated" aria-sort="descending">
+                      <button type="button" class="th-sort-btn">Last Updated</button>
+                    </th>
+                    <th scope="col">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="inventory-tbody"></tbody>
+              </table>
+            </div>
+
+            <div id="inventory-empty-state" class="empty-state" hidden>
+              <h3 id="inventory-empty-title" class="empty-state__title">No matching amenities</h3>
+              <p id="inventory-empty-desc" class="empty-state__desc">
+                Adjust your search or filter criteria to locate items.
+              </p>
+              <div class="empty-state__actions">
+                <button
+                  type="button"
+                  class="btn btn--secondary"
+                  data-action="clear-filters"
+                >
+                  Clear Search &amp; Filters
+                </button>
+                <button
+                  type="button"
+                  class="btn btn--primary"
+                  data-action="open-add-modal"
+                >
+                  + Add Amenity
+                </button>
+              </div>
+            </div>
+
+            <div id="pagination-controls" class="pagination-bar">
+              <div class="pagination-bar__meta">
+                <span id="pagination-info" class="pagination-info">Showing 0 of 0 amenities</span>
+                <label for="page-size-select" class="sr-only">Items per page</label>
+                <select id="page-size-select" class="select select--compact">
+                  <option value="6" selected>6 / page</option>
+                  <option value="10">10 / page</option>
+                  <option value="20">20 / page</option>
+                </select>
+              </div>
+              <nav class="pagination-bar__buttons" aria-label="Inventory pagination">
+                <button
+                  id="pagination-prev"
+                  type="button"
+                  class="btn btn--ghost btn--sm"
+                >
+                  Previous
+                </button>
+                <div id="pagination-pages" class="pagination-pages"></div>
+                <button
+                  id="pagination-next"
+                  type="button"
+                  class="btn btn--ghost btn--sm"
+                >
+                  Next
+                </button>
+              </nav>
+            </div>
+          </section>
+
+          <!-- Low Stock Section -->
+          <section
+            id="section-low-stock"
+            class="section-block panel"
+            aria-labelledby="low-stock-heading"
+            hidden
+          >
+            <div class="panel__header">
+              <div>
+                <h2 id="low-stock-heading" class="panel__title">Low Stock Threshold Report</h2>
+                <p class="panel__subtitle">
+                  Amenities whose current stock is at or below their minimum reorder threshold.
+                </p>
+              </div>
+              <button
+                type="button"
+                class="btn btn--primary"
+                data-action="open-add-modal"
+              >
+                + Add Amenity
+              </button>
+            </div>
+
+            <div id="low-stock-table-wrap" class="table-wrap">
+              <table class="inventory-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Amenity</th>
+                    <th scope="col">SKU</th>
+                    <th scope="col">Stock</th>
+                    <th scope="col">Minimum Stock</th>
+                    <th scope="col">Reorder Need</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="low-stock-tbody"></tbody>
+              </table>
+            </div>
+
+            <div id="low-stock-empty-state" class="empty-state" hidden>
+              <h3 class="empty-state__title">No low-stock amenities</h3>
+              <p class="empty-state__desc">
+                All catalog items are currently stocked above their minimum threshold.
+              </p>
+            </div>
+          </section>
+
+          <!-- Settings Section -->
+          <section
+            id="section-settings"
+            class="section-block panel"
+            aria-labelledby="settings-heading"
+            hidden
+          >
+            <div class="panel__header">
+              <div>
+                <h2 id="settings-heading" class="panel__title">Settings &amp; Persistence</h2>
+                <p class="panel__subtitle">
+                  Manage local offline storage and reset the demonstration dataset.
+                </p>
+              </div>
+            </div>
+
+            <div class="settings-grid">
+              <article class="settings-card">
+                <h3 class="settings-card__title">Local Storage Persistence</h3>
+                <p id="settings-storage-status" class="settings-card__desc">
+                  Healthy — Changes persist automatically to browser localStorage.
+                </p>
+              </article>
+
+              <article class="settings-card">
+                <h3 class="settings-card__title">Reset Demo Inventory</h3>
+                <p class="settings-card__desc">
+                  Restore the default boutique hotel amenities catalog. Custom entries and edits
+                  stored locally will be overwritten.
+                </p>
+                <button
+                  type="button"
+                  class="btn btn--secondary"
+                  data-action="reset-demo-data"
+                >
+                  Reset Demo Data
+                </button>
+              </article>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <!-- Add / Edit Amenity Modal -->
+    <div
+      id="amenity-modal"
+      class="modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="amenity-modal-title"
+      hidden
+    >
+      <div class="modal-dialog">
+        <div class="modal-header">
+          <h2 id="amenity-modal-title" class="modal-title">Add New Amenity</h2>
+          <button
+            type="button"
+            class="btn btn--ghost btn--sm"
+            data-close-modal
+            aria-label="Close modal"
+          >
+            ✕
+          </button>
+        </div>
+
+        <form id="amenity-form" class="modal-form" novalidate>
+          <div class="form-grid">
+            <div class="form-field form-field--full">
+              <label for="amenity-name" class="field-label">
+                Amenity Name <span aria-hidden="true">*</span>
+              </label>
+              <input
+                id="amenity-name"
+                name="name"
+                type="text"
+                class="input"
+                maxlength="100"
+                required
+                aria-describedby="error-amenity-name"
+              />
+              <p id="error-amenity-name" class="field-error" role="alert"></p>
+            </div>
+
+            <div class="form-field form-field--full">
+              <label for="amenity-description" class="field-label">
+                Description <span aria-hidden="true">*</span>
+              </label>
+              <textarea
+                id="amenity-description"
+                name="description"
+                class="textarea"
+                rows="3"
+                maxlength="500"
+                required
+                aria-describedby="error-amenity-description"
+              ></textarea>
+              <p id="error-amenity-description" class="field-error" role="alert"></p>
+            </div>
+
+            <div class="form-field">
+              <label for="amenity-category" class="field-label">
+                Category <span aria-hidden="true">*</span>
+              </label>
+              <select
+                id="amenity-category"
+                name="category"
+                class="select"
+                required
+                aria-describedby="error-amenity-category"
+              >
+                <option value="">Select category...</option>
+              </select>
+              <p id="error-amenity-category" class="field-error" role="alert"></p>
+            </div>
+
+            <div class="form-field">
+              <label for="amenity-sku" class="field-label">
+                SKU <span aria-hidden="true">*</span>
+              </label>
+              <input
+                id="amenity-sku"
+                name="sku"
+                type="text"
+                class="input"
+                placeholder="e.g. BTH-205"
+                required
+                aria-describedby="error-amenity-sku"
+              />
+              <p id="error-amenity-sku" class="field-error" role="alert"></p>
+            </div>
+
+            <div class="form-field">
+              <label for="amenity-stock" class="field-label">
+                Stock Quantity <span aria-hidden="true">*</span>
+              </label>
+              <input
+                id="amenity-stock"
+                name="stock"
+                type="number"
+                min="0"
+                step="1"
+                class="input"
+                required
+                aria-describedby="error-amenity-stock"
+              />
+              <p id="error-amenity-stock" class="field-error" role="alert"></p>
+            </div>
+
+            <div class="form-field">
+              <label for="amenity-min-stock" class="field-label">
+                Minimum Stock <span aria-hidden="true">*</span>
+              </label>
+              <input
+                id="amenity-min-stock"
+                name="minStock"
+                type="number"
+                min="0"
+                step="1"
+                class="input"
+                required
+                aria-describedby="error-amenity-min-stock"
+              />
+              <p id="error-amenity-min-stock" class="field-error" role="alert"></p>
+            </div>
+
+            <div class="form-field form-field--full">
+              <label for="amenity-status" class="field-label">
+                Availability Status <span aria-hidden="true">*</span>
+              </label>
+              <select
+                id="amenity-status"
+                name="status"
+                class="select"
+                required
+                aria-describedby="error-amenity-status"
+              >
+                <option value="Available">Available</option>
+                <option value="Low Stock">Low Stock</option>
+                <option value="Unavailable">Unavailable</option>
+              </select>
+              <p id="error-amenity-status" class="field-error" role="alert"></p>
+            </div>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn btn--ghost" data-close-modal>Cancel</button>
+            <button id="amenity-submit-btn" type="submit" class="btn btn--primary">
+              Save Amenity
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Amenity Details Modal -->
+    <div
+      id="detail-modal"
+      class="modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="detail-modal-title"
+      hidden
+    >
+      <div class="modal-dialog">
+        <div class="modal-header">
+          <h2 id="detail-modal-title" class="modal-title">Amenity Details</h2>
+          <button
+            type="button"
+            class="btn btn--ghost btn--sm"
+            data-close-modal
+            aria-label="Close details modal"
+          >
+            ✕
+          </button>
+        </div>
+        <div id="detail-modal-body" class="modal-body"></div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn--ghost" data-close-modal>Close</button>
+          <button id="detail-edit-btn" type="button" class="btn btn--primary">
+            Edit Amenity
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Confirmation Modal -->
+    <div
+      id="confirm-modal"
+      class="modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="confirm-modal-title"
+      hidden
+    >
+      <div class="modal-dialog modal-dialog--sm">
+        <div class="modal-header">
+          <h2 id="confirm-modal-title" class="modal-title">Confirm Action</h2>
+          <button
+            type="button"
+            class="btn btn--ghost btn--sm"
+            data-close-modal
+            aria-label="Close confirmation dialog"
+          >
+            ✕
+          </button>
+        </div>
+        <div class="modal-body">
+          <p id="confirm-modal-message" class="confirm-message"></p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn--ghost" data-close-modal>Cancel</button>
+          <button id="confirm-accept-btn" type="button" class="btn btn--primary">
+            Confirm
+          </button>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

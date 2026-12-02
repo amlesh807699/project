@@ -1,0 +1,15 @@
+{
+  "name": "boutique-hotel-amenities-dashboard",
+  "version": "1.0.0",
+  "description": "Prodesk IT (ENG-19777) — Boutique Hotel Amenities Management Dashboard built with semantic HTML5, vanilla CSS, and vanilla JavaScript.",
+  "private": true,
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "start": "npx --yes serve ."
+  },
+  "devDependencies": {
+    "jsdom": "^26.1.0",
+    "vitest": "^3.2.4"
+  }
+}
